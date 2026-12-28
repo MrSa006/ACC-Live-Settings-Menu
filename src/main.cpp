@@ -18,6 +18,7 @@
 #include <mutex>
 #include <SKSEMenuFramework.h>
 #include "IniModel.h"
+#include "IniStorage.h"
 #include "LiveBridge.h"
 
 namespace {
@@ -48,8 +49,11 @@ void RequestLive(bool probeOnly=false) {
     if(g_pending.load())return;
     if(!probeOnly) {
         std::string error;
-        if(!g_loaded||!Live::Encode(g_draft)||!Validate(g_doc,g_draft,error)){
+        if(!g_loaded||!Validate(g_doc,g_draft,error)){
             LiveNotice("Draft cannot be applied live. "+error);return;
+        }
+        if(!Live::Encode(g_draft)){
+            LiveNotice("Draft cannot be applied live: one or more settings are outside the verified editor range.");return;
         }
         if(!g_gameReady.load()){LiveNotice("Load a save or start a game before applying live.");return;}
     }
@@ -82,15 +86,6 @@ void RequestLive(bool probeOnly=false) {
 }
 std::string g_status;
 
-bool ReadBytes(const fs::path& path,std::string& bytes) {
-    std::ifstream file(path,std::ios::binary|std::ios::ate);
-    if(!file)return false;
-    const auto size=file.tellg();
-    if(size<=0||size>1024*1024)return false;
-    bytes.resize(static_cast<std::size_t>(size));
-    file.seekg(0);
-    return static_cast<bool>(file.read(bytes.data(),static_cast<std::streamsize>(bytes.size())));
-}
 fs::path FindIni() {
     // Use the actual loaded module's location, never a hardcoded drive or path.
     HMODULE module=::GetModuleHandleW(L"AlternateConversationCamera.dll");
@@ -108,7 +103,18 @@ void Reload() {
     if(g_ini.empty()) {g_status="Original Alternate Conversation Camera DLL is not loaded.";return;}
     std::string bytes,error;
     Document doc;
-    if(!ReadBytes(g_ini,bytes)){g_status="Could not read the active AlternateConversationCamera.ini.";return;}
+    if(!ReadIniBytes(g_ini,bytes)){
+        g_status="Could not read the active AlternateConversationCamera.ini.";
+        auto backup=g_ini;backup+=L".accmenu.bak";
+        std::string saved;
+        Document backupDoc;
+        if(ReadIniBytes(backup,saved)&&Parse(saved,backupDoc,error))
+            g_status+=" A valid .accmenu.bak is available. Close Skyrim, restore the original mod's INI or copy the backup to its expected path, then retry.";
+        else
+            g_status+=" Check the original ACC installation and mod manager deployment.";
+        logger::warn("{}",g_status);
+        return;
+    }
     if(!Parse(bytes,doc,error)){g_status=error;return;}
     g_doc=std::move(doc);
     g_draft=g_doc.values;
@@ -117,50 +123,6 @@ void Reload() {
     logger::info("Read all {} settings from the active ACC INI",Fields.size());
 }
 
-// Writes a same-directory temporary file, flushes it, checks for external
-// changes, keeps a backup of the original, then replaces the INI.
-// No memory writes, no camera calls, no hooks.
-bool ReplaceIni(const fs::path& path,const std::string& before,const std::string& after,std::string& error) {
-    std::string current;
-    if(!ReadBytes(path,current)||current!=before){
-        error="INI changed outside this menu. Reload before saving.";return false;
-    }
-    wchar_t tempName[MAX_PATH]{};
-    if(!::GetTempFileNameW(path.parent_path().c_str(),L"ACM",0,tempName)){
-        error="Cannot create a temporary INI file. Win32 error "+std::to_string(::GetLastError());return false;
-    }
-    const auto clean=[&]{::DeleteFileW(tempName);};
-    HANDLE file=::CreateFileW(tempName,GENERIC_WRITE,0,nullptr,TRUNCATE_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
-    if(file==INVALID_HANDLE_VALUE){
-        clean();error="Cannot open temporary INI.";return false;
-    }
-    DWORD written{};
-    const BOOL ok=::WriteFile(file,after.data(),static_cast<DWORD>(after.size()),&written,nullptr);
-    const BOOL flushed=ok&&written==after.size()&&::FlushFileBuffers(file);
-    ::CloseHandle(file);
-    if(!flushed){
-        clean();error="Cannot write or flush temporary INI.";return false;
-    }
-    if(!ReadBytes(path,current)||current!=before){
-        clean();error="INI changed before save. Reload before saving.";return false;
-    }
-    auto backup=path;backup+=L".accmenu.bak";
-    if(!::CopyFileW(path.c_str(),backup.c_str(),FALSE)){
-        const auto code=::GetLastError();
-        clean();error="Could not create INI backup. No change made. Win32 error "+std::to_string(code);return false;
-    }
-    if(!ReadBytes(backup,current)||current!=before||!ReadBytes(path,current)||current!=before){
-        clean();error="INI or backup changed during save. Reload before saving.";return false;
-    }
-    if(!::MoveFileExW(tempName,path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){
-        const auto code=::GetLastError();
-        clean();error="Could not replace the INI; backup retained. Win32 error "+std::to_string(code);return false;
-    }
-    if(!ReadBytes(path,current)||current!=after){
-        error="Replacement made, but readback failed. Check the INI and .accmenu.bak before restarting.";return false;
-    }
-    return true;
-}
 void Save() {
     if(!g_loaded)return;
     if(g_draft==g_doc.values){g_status="No unsaved changes.";return;}
@@ -170,7 +132,7 @@ void Save() {
         g_status=error;return;
     }
     if(FindIni()!=g_ini){g_status="The active INI path changed. Reload before saving.";return;}
-    if(!ReplaceIni(g_ini,g_doc.bytes,result,error)){
+    if(!SaveIniInPlace(g_ini,g_doc.bytes,result,error)){
         g_status=error;
         logger::warn("ACC INI save: {}",error);
         return;
@@ -181,7 +143,7 @@ void Save() {
     g_status=live.actual&&*live.actual==Live::Canonical(g_doc.values)?
         "INI saved. Saved values already match the live settings.":
         "INI saved. Apply live to activate, or restart Skyrim.";
-    logger::info("ACC INI saved and verified; previous file in .accmenu.bak");
+    logger::info("ACC INI saved in place and verified; file entry preserved; previous file in .accmenu.bak");
 }
 void Text(const std::string& value) { ImGuiMCP::TextUnformatted(value.c_str()); }
 void RenderField(std::size_t index) {
@@ -204,7 +166,12 @@ void RenderField(std::size_t index) {
         const auto bounded=std::clamp(value,static_cast<double>(std::numeric_limits<int>::min()),
             static_cast<double>(std::numeric_limits<int>::max()));
         int field=static_cast<int>(bounded);
-        if(ImGuiMCP::InputInt(label.c_str(),&field,1,10))value=field;
+        if(ImGuiMCP::InputInt(label.c_str(),&field,1,10)){
+            const auto clamped=std::clamp(field,static_cast<int>(f.minimum),static_cast<int>(f.maximum));
+            value=clamped;
+            if(clamped!=field)g_status=std::string(f.label)+": limited to the supported editor range ("+
+                std::to_string(static_cast<int>(f.minimum))+" to "+std::to_string(static_cast<int>(f.maximum))+").";
+        }
     }
 }
 void RenderPage(Group group) {
@@ -253,7 +220,7 @@ void RenderPage(Group group) {
     const auto before=g_draft;
     if(group==Group::Camera){
         ImGuiMCP::SeparatorText("Camera and dialogue behavior");
-        Text("Lower transition time is faster. Smaller zoom values zoom in.");
+        Text("Lower transition time is faster. Lower zoom = closer view; higher zoom = wider view (1-179).");
         Text("Switch target requires lock-on, with force first person OFF.");
         Text("Do not enable both forced camera modes.");
     }else if(group==Group::Offsets){
@@ -323,7 +290,7 @@ void InitializeLogging() {
 }
 }
 SKSEPluginInfo(
-    .Version={2,0,0,0},
+    .Version={2,0,1,0},
     .Name="ACCMenu",
     .Author="ACC Menu Companion",
     .StructCompatibility=SKSE::StructCompatibility::Dependent,
@@ -336,7 +303,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse) {
         SKSE::Init(skse);
         auto* messaging=SKSE::GetMessagingInterface();
         if(!messaging||!messaging->RegisterListener("SKSE",OnMessage))return false;
-        logger::info("ACCMenu 2.0.0 / Skyrim 1.7.104.0 loaded; verified ACC 2.4.9 live companion");
+        logger::info("ACCMenu 2.0.1 / Skyrim 1.7.104.0 loaded; verified ACC 2.4.9 live companion");
         return true;
     } catch(const std::exception& e){logger::error("ACCMenu load failed: {}",e.what());return false;}
 }

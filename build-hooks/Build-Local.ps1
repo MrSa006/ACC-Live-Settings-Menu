@@ -23,7 +23,7 @@ function Run-Native([string]$Exe, [string[]]$Arguments) {
     if ($rc -ne 0) { throw "$Exe failed: $rc" }
 }
 try {
-    Set-Content -LiteralPath $BuildLog -Encoding UTF8 -Value 'ACC Menu Companion 2.0.0 / 1.7.104'
+    Set-Content -LiteralPath $BuildLog -Encoding UTF8 -Value 'ACC Menu Companion 2.0.1 / 1.7.104'
     $Toolchain = $env:SKSE_TOOLCHAIN_ROOT
     if ([string]::IsNullOrWhiteSpace($Toolchain)) {
         $Toolchain = Join-Path $Project '..\_toolchain'
@@ -82,14 +82,16 @@ try {
     $DLL = Join-Path $Project 'build\windows\x64\releasedbg\ACCMenu.dll'
     if (!(Test-Path $DLL -PathType Leaf)) { throw 'ACCMenu.dll was not produced.' }
     $dist = Join-Path $Project 'dist'
-    $stage = Join-Path $dist 'dll-staging-v2'
+    $stage = Join-Path $dist 'dll-staging-v201'
     $plugins = Join-Path $stage 'SKSE\Plugins'
     New-Item -ItemType Directory -Path $plugins -Force | Out-Null
     Copy-Item -LiteralPath $DLL -Destination (Join-Path $plugins 'ACCMenu.dll') -Force
     $pdb = Join-Path $Project 'build\windows\x64\releasedbg\ACCMenu.pdb'
     if (Test-Path $pdb -PathType Leaf) { Copy-Item -LiteralPath $pdb -Destination (Join-Path $plugins 'ACCMenu.pdb') -Force }
-    $out = Join-Path $dist 'ACC-Menu-2.0.0-Skyrim-1.7.104-DLL.zip'
-    Compress-Archive -Path (Join-Path $stage 'SKSE') -DestinationPath $out -Force
+    $out = Join-Path $dist 'ACC-Menu-2.0.1-Skyrim-1.7.104-DLL.zip'
+    Copy-Item -LiteralPath (Join-Path $Project 'LICENSE') -Destination (Join-Path $stage 'LICENSE.txt') -Force
+    Copy-Item -LiteralPath (Join-Path $Project 'README.md') -Destination (Join-Path $stage 'README.txt') -Force
+    Compress-Archive -Path @((Join-Path $stage 'SKSE'),(Join-Path $stage 'LICENSE.txt'),(Join-Path $stage 'README.txt')) -DestinationPath $out -Force
     Log ("BUILD SUCCESS: " + $out)
     if (Test-Path $ErrorLog) { Remove-Item -LiteralPath $ErrorLog -Force }
     exit 0

@@ -1,6 +1,6 @@
 # Alternate Conversation Camera - Live Settings Menu
 
-**ACC Menu Companion 2.0.0** | Skyrim AE 1.7.104.0 | ACC 2.4.9
+**ACC Menu Companion 2.0.1** | Skyrim AE 1.7.104.0 | ACC 2.4.9
 
 An unofficial, standalone SKSE companion plugin by MrSa. Configure Alternate
 Conversation Camera in-game through SKSE Menu Framework 3 instead of manually
@@ -14,8 +14,11 @@ not distribute or replace the original camera DLL, INI, or original source code.
 - 26 camera, offset, zoom, dialogue interface and letterbox settings.
 - Live application to the current game session with no restart required on the
   verified ACC build. Changes take effect for subsequent conversations.
-- Separate persistent INI saving, automatic backup and preservation of comments
-  and unrelated settings.
+- Separate persistent INI saving, verified independent backup and preservation
+  of comments and unrelated settings.
+- In-place INI updates keep existing file identity and hardlinks intact (for
+  example, Vortex hardlink deployment). No active INI replacement or deletion.
+- Numeric editor range clamping with clear zoom direction hints.
 - Optional automatic application of edited fields.
 - No ESP, Papyrus scripts, or replacement of the original ACC DLL.
 - Strict binary validation and a fail-safe INI-only mode for unknown ACC builds.
@@ -43,13 +46,14 @@ Skyrim to load saved changes. The companion itself targets runtime 1.7.104.0.
 1. Install the original ACC and all requirements first.
 2. Build this project (see below) or install a compatible compiled release.
    The generated mod archive contains `SKSE/Plugins/ACCMenu.dll` and, if built,
-   its optional PDB. Do not install this source archive as a mod.
+   its optional PDB, the license and release notes. Do not install this source archive as a mod.
 3. Load a game, then open the SKSE Menu Framework menu (F1 by default).
 4. Open **Alternate Conversation Camera** and change the desired settings.
 5. Select **Apply live (no restart)** while not in dialogue. Close the menu
    to allow the queued task to execute, then initiate a new conversation.
 6. Select **Save INI** to persist the changes to disk. Live application and INI
-   saving are separate operations.
+   saving are separate operations. Lower zoom values give a closer view; higher
+   values give a wider view (editor range 1–179).
 7. Optionally enable **Auto apply field changes** after verifying manual live
    application.
 
@@ -57,6 +61,26 @@ Live changes are deliberately refused while an active dialogue or loading
 transition is in progress. The original INI is backed up to
 `AlternateConversationCamera.ini.accmenu.bak` on save. Keep your own backup as
 well, especially when using a mod manager that may redeploy INI files.
+
+### Upgrading from 2.0.0
+
+The old save method replaced the deployed INI with a temporary file. That
+can break a mod manager's hardlink; subsequent deployments may discard the
+detached file. A missing INI was observed during Vortex testing. The exact
+sequence that removed it has not been reproduced.
+
+2.0.1 opens the existing INI with write/delete sharing denied, verifies an
+independent backup, updates bytes through the existing file handle, flushes,
+reads back, and attempts rollback if any write/verify operation fails.
+This is an in-place update, not a crash-atomic transaction: a sudden process
+or power failure may require restoring the verified backup. The plugin never
+automatically replaces or recreates a missing deployed INI.
+
+If your INI went missing in 2.0.0, keep a copy of its .accmenu.bak outside the
+mod directories, restore/reinstall the original ACC INI through your mod
+manager, and deploy again before using Save INI. Back up your settings first.
+For a hardlink deployment, confirming the deployed and staging INI are still
+linked is a useful test. Verify the settings after restarting and redeploying.
 
 ## Build from source
 
@@ -85,8 +109,14 @@ The supplied ACC 2.4.9 binary was verified offline against all 26 setting
 locations using `tools/verify_acc249.py`. Portable C++ tests cover INI parsing
 and preservation, setting validation, live value encoding, transactional
 rollback and conflict refusal. A mock API integration test covers the menu
-and task flow. These are not a substitute for actual Windows/Skyrim testing.
-This is a release candidate; full in-game regression testing is still pending.
+and task flow, including in-place hardlink preservation on a real temporary
+filesystem, independent backups, missing-file handling, failure injection and
+rollback. The user confirmed live first/third-person switching, zoom and
+letterbox toggle in 2.0.0. In further author testing, 2.0.1 built successfully on Windows for Skyrim AE
+1.7.104, saved the INI in-game, and retained settings after closing Skyrim,
+Vortex deployment and reopening the game. Tested with the verified ACC 2.4.9
+build. Other runtimes, mod managers and full long-duration testing are not
+claimed.
 
 The companion updates only verified writable settings data in the original
 plugin's loaded image, never its executable code or DLL file. It does not
@@ -104,3 +134,7 @@ the same time. Back up your INI before testing; report issues with
 - **MrSa** — companion project and testing, developed with AI coding assistance.
 
 This is an unofficial add-on, not an official ACC release.
+
+## License
+
+The companion project is GPL-3.0 (see [LICENSE](LICENSE)). The upstream dependencies retain their own license and notice requirements. [Source repository](https://github.com/MrSa006/ACC-Live-Settings-Menu).

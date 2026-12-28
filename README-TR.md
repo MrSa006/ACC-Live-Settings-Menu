@@ -1,32 +1,45 @@
-# Alternate Conversation Camera — Menu Companion 2.0.0 (Live test)
+# Alternate Conversation Camera — Menu Companion 2.0.1 (INI save fix)
 Skyrim SE/AE 1.7.104.0 • Alternate Conversation Camera 2.4.9 • SKSE Menu Framework 3
 
 ## Ne değişti?
 
-1.0.0 yalnızca INI editörüydü. Bu sürüm, orijinal ACC DLL'ini değiştirmeden
-F1 menüsünden 26 ayarın canlı uygulamasını ve ayrı INI kaydını sağlar.
-Kamera işleminin ortasında ayar değiştirmemek için canlı uygulama bir SKSE
-oyun-thread göreviyle, yüklenmiş oyunda ve aktif diyalog yokken yapılır.
-Yeni konuşmada sonuç kontrol edilir; açık konuşmanın anında değişmesi garanti edilmez.
-Bu bir test sürümüdür, henüz gerçek oyunda denenmedi.
+2.0.0 orijinal ACC DLL'ini değiştirmeden F1 menüsünden 26 ayarı canlı
+uyguluyordu. Kullanıcı 1./3. şahıs geçişlerini, zoom ve letterbox açma/kapatma
+işlemlerini oyunda doğruladı. 2.0.1 bu canlı uygulama yöntemini korur.
+
+- INI kaydı artık aktif dosyayı taşımak veya değiştirmek yerine mevcut dosya
+  tanıtıcısı üzerinden yazar ve Vortex hardlink'ini korumayı amaçlar.
+- Önce ayrı bir .accmenu.bak hazırlanır ve okunarak doğrulanır. Aktif dosya
+  kilitli tutulur; kayıtta içerik doğrulanır. Hata olursa önceki veri aynı
+  tanıtıcı üzerinden geri yazılmaya çalışılır.
+- 2.0.0'da INI kaybolması görüldü. Eski dosya değiştirme işlemi hardlink'i
+  koparabilir; kesin hangi deploy işleminin dosyayı kaldırdığı gözlenmedi.
+- Ani güç kesintisinde veya oyun kapanmasında yerinde yazma atomik değildir;
+  yedekten kurtarmak gerekebilir. INI yoksa otomatik oluşturulmaz.
+- Zoom değeri küçüldükçe yakınlaşır. Girilen sayılar izin verilen aralığa
+  (zoom için 1–179) sınırlandırılır.
+
+2.0.1 yerel Windows derlemesinde Skyrim AE 1.7.104 ile başarıyla test edildi.
+Kullanıcı Save INI, oyunu kapatıp Vortex Deploy yapma ve yeniden açma
+sonrasında ayarların korunduğunu doğruladı. Diğer ortamlar garanti edilmez.
 
 ## Derleme (Windows)
 
 1. Kaynak ZIP'i yerel SkyrimBuild altında _toolchain ile aynı seviyede **yeni bir
-   klasöre** çıkar. Eski v1 kaynak klasörüne karıştırma.
+   klasöre** çıkar. Eski kaynak/derleme klasörlerine karıştırma.
 2. Build-1.7.104.bat çalıştır. Daha önce Drench/TETHER/ACC derlediğin xmake 3,
    MSVC, 1.7.104 CommonLibSSE-NG ve SKSE Menu Framework 3 API kullanılır.
    Gerekirse ACC_COMMONLIB_ROOT veya ACC_MENU_API_ROOT ortam değişkenlerini ayarla.
    DRENCH_MENU_API_ROOT da geçerli API klasörü olarak kabul edilir.
-3. Başarılı derleme dist altında ACC-Menu-2.0.0-Skyrim-1.7.104-DLL.zip oluşturur.
+3. Başarılı derleme dist altında ACC-Menu-2.0.1-Skyrim-1.7.104-DLL.zip oluşturur.
    Sorunda build-error-latest.log gönder.
-4. Skyrim kapalıyken Vortex'te eski ACC Menu companion 1.0.0'ı devre dışı bırak
+4. Skyrim kapalıyken Vortex'te eski ACC Menu companion 2.0.0'ı (veya 1.0.0'ı) devre dışı bırak
    (veya yeni sürümle değiştir). Yalnızca dist'teki DLL ZIP'ini kur ve deploy et.
    Orijinal Alternate Conversation Camera 2.4.9 ve SKSE Menu Framework etkin
-   kalmalı. Yeni ZIP yalnız ACCMenu.dll ve derlemede üretilirse PDB içerir.
+   kalmalı. Yeni ZIP ACCMenu.dll, varsa PDB, lisans ve açıklama içerir.
    Orijinal ACC DLL'i/INI'si bu pakette bulunmaz. Kaynak ZIP'i Vortex'e kurma.
 
-## İlk oyun testi
+## İlk oyun testi (2.0.1)
 
 1. Bir kayıt aç, bir NPC ile konuşmadan önce F1 menüsünü aç.
 2. Alternate Conversation Camera > Camera. "ACC 2.4.9 binary and settings
@@ -38,8 +51,14 @@ Bu bir test sürümüdür, henüz gerçek oyunda denenmedi.
 5. Konuşma bittikten sonra Force third person seçerek tersini dene.
    Switch target isteniyorsa yeniden seç. Lock on otomatik açılır.
 6. Sonra Offsets veya Interface sayfasında Letterbox gibi başka bir ayarı dene.
-7. Sonucu beğenince Save INI ile kalıcı kaydet. Yalnız Apply live kullanırsan
-   oyun yeniden başlatıldığında kayıtlı INI yeniden yüklenir.
+7. Sonucu beğenince Save INI ile kalıcı kaydet. "INI saved" sonucunu bekle.
+   Yalnız Apply live kullanırsan oyun yeniden başlatıldığında kayıtlı INI yüklenir.
+8. Skyrim'i kapat. Aktif INI'nin ve .accmenu.bak'ın ikisinin de yerinde olduğunu,
+   ilgili değerlerin INI'de kaydedildiğini doğrula. Vortex hardlink kullanıyorsa
+   staging kopyasına da aynı değişiklik yansımış olmalı.
+9. Vortex Deploy yap ve yeniden oyun aç. Menü ve kaydedilen ayarlar kalmalı.
+   2.0.0'da INI kaybolduysa .bak'ı güvenli bir yere kopyala ve orijinal ACC
+   modunu yeniden kurarak INI'yi deploy et; sonra yeni kaydı test et.
 
 ## Menü
 
@@ -78,10 +97,11 @@ yedekle. Başka bir DLL ile aynı ayarları değiştirmemeye dikkat et.
 
 INI tarafında 26 anahtar doğrulanır; yorumlar, satır sonları, bilinmeyen ve
 değişmeyen alanlar korunur. Harici değişiklik algılanınca kaydetme reddedilir.
-Önceki INI, AlternateConversationCamera.ini.accmenu.bak adıyla saklanır;
-bir önceki sürümü tutar. Oyun kapalıyken geri yüklenebilir. Vortex hardlink
-deploy işlemi güncel INI'yi staging kopyasıyla değiştirebilir; gerekirse oyun
-kapalıyken yeni INI'yi Vortex mod klasöründe de koru.
+Önceki INI, AlternateConversationCamera.ini.accmenu.bak adıyla bağımsız
+dosya olarak saklanır; bir önceki sürümü tutar. Aktif INI dosyası değiştirilmez
+ve silinmez; aynı tanıtıcı üzerinden güncellenir. Ani kesintide yedek gerekebilir.
+Oyunu kapatarak yedekten geri dön. Yama mod yöneticisinin yeni deploy,
+reinstall veya purge işleminde yaptığı harici değişiklikleri engelleyemez.
 
 ## Kontrol edilenler
 
@@ -91,9 +111,11 @@ kapalıyken yeni INI'yi Vortex mod klasöründe de koru.
 - tests/test_ini.cpp: gerçek INI şeması, kaydetme ile veri/yorum koruma, doğrulama.
 - tests/test_live.cpp: 26 alan için encode/decode, tam sayıya dönüşüm, sıralı
   yazma, rollback, başka yazıcı çakışmasında üzerine yazmama.
-- tests/test_companion_mock.py: menü kaydı, INI yedeği, yükleme ve açık konuşma
-  sırasında reddetme, canlı görev ve kalıcı kaydın bağımsızlığı.
-- **Windows MSVC/xmake derlemesi ve gerçek Skyrim testi bu ortamda yapılmadı.**
+- tests/test_companion_mock.py: menü kaydı, gerçek geçici hardlink üzerinde
+  kaydetme, bağımsız yedek, dosya boyutu değişikliği, eksik INI, dışarıdan
+  değişiklik reddi, yazma/truncate/flush hatalarında geri alma, sayısal sınırlar,
+  canlı görev ve kalıcı kaydın bağımsızlığı.
+- **2.0.1 yerel Windows derlemesi ve gerçek Skyrim/Vortex kayıt testi kullanıcı tarafından başarıyla tamamlandı.**
   Yerel derleme sonrası ACCMenu.log dosyasını kontrol et:
   Documents\My Games\Skyrim Special Edition\SKSE\ACCMenu.log
 

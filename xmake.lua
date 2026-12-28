@@ -1,7 +1,7 @@
 set_xmakever("3.0.0")
 includes("lib/CommonLibSSE-NG")
 set_project("ACCMenu")
-set_version("2.0.0")
+set_version("2.0.1")
 set_languages("c++23")
 set_warnings("allextra")
 set_encodings("utf-8")
