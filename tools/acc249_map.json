@@ -1,0 +1,209 @@
+{
+  "sha256": "0992a6f57ff47ecdb2d815d0997a05059d6814e9b0f1bd8a755de07d93cef54e",
+  "signature": "77338c62872102aa17c773f01b886767bf0983b912eaa79f6e54f7adbafadbd3",
+  "codeStart": 91842,
+  "codeSize": 1794,
+  "imageSize": 319488,
+  "sections": {
+    ".text": [
+      4096,
+      204526,
+      1024,
+      204800
+    ],
+    ".rdata": [
+      208896,
+      64106,
+      205824,
+      64512
+    ],
+    ".data": [
+      274432,
+      20132,
+      270336,
+      6144
+    ],
+    ".pdata": [
+      294912,
+      8640,
+      276480,
+      8704
+    ],
+    "_RDATA": [
+      307200,
+      252,
+      285184,
+      512
+    ],
+    ".rsrc": [
+      311296,
+      480,
+      285696,
+      512
+    ],
+    ".reloc": [
+      315392,
+      1972,
+      286208,
+      2048
+    ]
+  },
+  "mapping": [
+    {
+      "key": "fCameraSpeed",
+      "rva": 277940,
+      "type": "F32",
+      "storeRva": 92464
+    },
+    {
+      "key": "bLockOn",
+      "rva": 277925,
+      "type": "Bool8",
+      "storeRva": 91912
+    },
+    {
+      "key": "bForceFirstPerson",
+      "rva": 277927,
+      "type": "Bool8",
+      "storeRva": 91966
+    },
+    {
+      "key": "bForceThirdPerson",
+      "rva": 285630,
+      "type": "Bool8",
+      "storeRva": 92122
+    },
+    {
+      "key": "bSmoothTransition",
+      "rva": 277926,
+      "type": "Bool8",
+      "storeRva": 92014
+    },
+    {
+      "key": "bSwitchTarget",
+      "rva": 285631,
+      "type": "Bool8",
+      "storeRva": 92065
+    },
+    {
+      "key": "bHeadTracking",
+      "rva": 277953,
+      "type": "Bool8",
+      "storeRva": 92176
+    },
+    {
+      "key": "bConversationHT",
+      "rva": 277952,
+      "type": "Bool8",
+      "storeRva": 92230
+    },
+    {
+      "key": "u1stZoom",
+      "rva": 277944,
+      "type": "F32",
+      "storeRva": 92527
+    },
+    {
+      "key": "u3rdZoom",
+      "rva": 277948,
+      "type": "F32",
+      "storeRva": 92590
+    },
+    {
+      "key": "uDragonZoom",
+      "rva": 277964,
+      "type": "F32",
+      "storeRva": 92653
+    },
+    {
+      "key": "iAddOverShoulderPosX",
+      "rva": 277968,
+      "type": "F32",
+      "storeRva": 93391
+    },
+    {
+      "key": "iAddOverShoulderPosY",
+      "rva": 285984,
+      "type": "F32",
+      "storeRva": 93440
+    },
+    {
+      "key": "iAddOverShoulderPosZ",
+      "rva": 277936,
+      "type": "F32",
+      "storeRva": 93416
+    },
+    {
+      "key": "iHumanCamOffsetX",
+      "rva": 285980,
+      "type": "F32",
+      "storeRva": 93512
+    },
+    {
+      "key": "iHumanCamOffsetY",
+      "rva": 285976,
+      "type": "F32",
+      "storeRva": 93536
+    },
+    {
+      "key": "iHumanCamOffsetZ",
+      "rva": 277960,
+      "type": "F32",
+      "storeRva": 93560
+    },
+    {
+      "key": "iCreatureCamOffsetX",
+      "rva": 285988,
+      "type": "F32",
+      "storeRva": 93584
+    },
+    {
+      "key": "iCreatureCamOffsetY",
+      "rva": 285992,
+      "type": "F32",
+      "storeRva": 93608
+    },
+    {
+      "key": "iCreatureCamOffsetZ",
+      "rva": 277956,
+      "type": "F32",
+      "storeRva": 93628
+    },
+    {
+      "key": "bLetterBox",
+      "rva": 277954,
+      "type": "Bool8",
+      "storeRva": 92284
+    },
+    {
+      "key": "uLetterBoxThickness",
+      "rva": 277972,
+      "type": "I32",
+      "storeRva": 92313
+    },
+    {
+      "key": "uLetterBoxSpeed",
+      "rva": 277932,
+      "type": "I32",
+      "storeRva": 92382
+    },
+    {
+      "key": "iMessagePosX",
+      "rva": 277928,
+      "type": "F32",
+      "storeRva": 93464
+    },
+    {
+      "key": "iMessagePosY",
+      "rva": 277920,
+      "type": "F32",
+      "storeRva": 93488
+    },
+    {
+      "key": "bHideDialogueMenu",
+      "rva": 277924,
+      "type": "Bool8",
+      "storeRva": 92684
+    }
+  ]
+}
