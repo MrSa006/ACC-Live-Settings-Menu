@@ -1,0 +1,16 @@
+/build/
+/dist/
+/lib/
+/.xmake/
+/.vs/
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.log
+*.bak
+*.user
+*.suo
+__pycache__/
+*.pyc
