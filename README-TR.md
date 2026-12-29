@@ -1,4 +1,4 @@
-# Alternate Conversation Camera — Menu Companion 2.0.1 (INI save fix)
+# Alternate Conversation Camera — Menu Companion 2.1.0 (Dil desteği test adayı)
 Skyrim SE/AE 1.7.104.0 • Alternate Conversation Camera 2.4.9 • SKSE Menu Framework 3
 
 ## Ne değişti?
@@ -19,9 +19,8 @@ işlemlerini oyunda doğruladı. 2.0.1 bu canlı uygulama yöntemini korur.
 - Zoom değeri küçüldükçe yakınlaşır. Girilen sayılar izin verilen aralığa
   (zoom için 1–179) sınırlandırılır.
 
-2.0.1 yerel Windows derlemesinde Skyrim AE 1.7.104 ile başarıyla test edildi.
-Kullanıcı Save INI, oyunu kapatıp Vortex Deploy yapma ve yeniden açma
-sonrasında ayarların korunduğunu doğruladı. Diğer ortamlar garanti edilmez.
+2.0.1 kaynak test adayıdır. Yeni INI kaydı Windows ve Vortex'te tekrar test
+edilmeden kesin çözüm veya kararlı sürüm iddiası taşımıyor.
 
 ## Derleme (Windows)
 
@@ -31,7 +30,7 @@ sonrasında ayarların korunduğunu doğruladı. Diğer ortamlar garanti edilmez
    MSVC, 1.7.104 CommonLibSSE-NG ve SKSE Menu Framework 3 API kullanılır.
    Gerekirse ACC_COMMONLIB_ROOT veya ACC_MENU_API_ROOT ortam değişkenlerini ayarla.
    DRENCH_MENU_API_ROOT da geçerli API klasörü olarak kabul edilir.
-3. Başarılı derleme dist altında ACC-Menu-2.0.1-Skyrim-1.7.104-DLL.zip oluşturur.
+3. Başarılı derleme dist altında ACC-Menu-2.1.0-Skyrim-1.7.104-DLL.zip oluşturur.
    Sorunda build-error-latest.log gönder.
 4. Skyrim kapalıyken Vortex'te eski ACC Menu companion 2.0.0'ı (veya 1.0.0'ı) devre dışı bırak
    (veya yeni sürümle değiştir). Yalnızca dist'teki DLL ZIP'ini kur ve deploy et.
@@ -115,8 +114,18 @@ reinstall veya purge işleminde yaptığı harici değişiklikleri engelleyemez.
   kaydetme, bağımsız yedek, dosya boyutu değişikliği, eksik INI, dışarıdan
   değişiklik reddi, yazma/truncate/flush hatalarında geri alma, sayısal sınırlar,
   canlı görev ve kalıcı kaydın bağımsızlığı.
-- **2.0.1 yerel Windows derlemesi ve gerçek Skyrim/Vortex kayıt testi kullanıcı tarafından başarıyla tamamlandı.**
+- **2.0.1 Windows MSVC/xmake derlemesi ve gerçek Skyrim/Vortex kayıt testi bu ortamda yapılmadı.**
   Yerel derleme sonrası ACCMenu.log dosyasını kontrol et:
   Documents\My Games\Skyrim Special Edition\SKSE\ACCMenu.log
 
 Orijinal ACC varlıkları/kaynak kodu bu arşive dahil edilmemiştir.
+
+## 2.1.0 — Dil desteği
+
+İngilizce, Türkçe, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi,
+Rusça ve Basitleştirilmiş Çince için harici UTF-8 JSON dosyaları eklendi.
+Menünün üstünden dil seçilir, tercih ACCMenu.ini dosyasına kaydedilir.
+Kamera modunun INI dosyası bundan etkilenmez. Eksik/geçersiz çeviriler
+İngilizceye döner. Menü gezinme isimleri ve bazı teknik hata ayrıntıları
+İngilizce kalır. Yeni diller DLL derlemeden eklenebilir; TRANSLATING.md'ye bakın.
+Windows derlemesi, oyun içi davranış ve font kapsamı henüz test edilmedi.

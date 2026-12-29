@@ -1,0 +1,20 @@
+ACC Menu 2.1.0 localization source test candidate
+Base: the workspace's verified 2.0.1 source.
+
+PASS portable C++ locale tests: eight catalogs, UTF-8 and escaped Unicode,
+invalid and duplicate JSON rejection, all setting labels, selected-language
+persistence, custom catalog discovery, missing-key fallback, corrupt or absent
+catalog handling and invalid preference fallback.
+PASS all 55 direct menu strings and field labels covered in each catalog.
+73 translation keys per language (plus display name).
+PASS mocked menu / Win32 / SKSE tests (hardlink-preserving INI write,
+independent backup, save failure recovery, rollback, validation and live
+task gating).
+PASS actual ACC 2.4.9 INI model: 26 settings, exact no-op, round-trip,
+validation, encoding and preservation.
+PASS live map: verified mapping, integer offsets, ordered writes, rollback,
+conflict refusal. LiveBridge.cpp, LiveMap.h, IniModel and IniStorage unchanged.
+
+Not tested: Windows MSVC/xmake compilation, actual SKSE UI and font rendering
+(especially Chinese/Russian), native-speaker translation review, Vortex
+preference persistence, and in-game regression. Source only, not a DLL release.

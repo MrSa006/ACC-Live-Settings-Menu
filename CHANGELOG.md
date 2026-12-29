@@ -1,13 +1,19 @@
 # Changelog
 
-## 2.0.1
+## 2.1.0 — localization (source test candidate)
+- Added UTF-8 JSON language catalogs: English, Turkish, German, French, Spanish, Brazilian Portuguese, Russian, Simplified Chinese.
+- Added a language selector, saved separately in ACCMenu.ini, with English fallback for missing or malformed translations.
+- Localized all 26 setting labels, menu controls, common status messages and help text; diagnostic details and navigation identifiers remain English.
+- Added portable locale parser, discovery, persistence and coverage tests. The original 2.0.1 live mapping and INI save code are unchanged.
+- Windows/game/font verification required before a public release.
+
+## 2.0.1 — release candidate
 - Preserve the deployed INI file identity/hardlinks by writing through its existing handle instead of replacing the file.
 - Stage and verify a separate backup before any write. Attempt same-handle rollback on save failures.
 - Refuse creation of missing INIs; show backup/deployment recovery guidance.
 - Clamp numeric editing to the existing validation bounds and clarify zoom direction.
 - Preserve the verified 2.4.9 live settings mapping and camera logic.
 - Add hardlink preservation, independent backup, failure and rollback regression tests.
-- Confirmed in author testing: Skyrim AE 1.7.104 build, live settings, INI saving and persistence after game restart and Vortex redeployment.
 
 ## 2.0.0 — release candidate
 - Added verified live application of all 26 supported ACC 2.4.9 settings.

@@ -20,11 +20,14 @@
 #include "IniModel.h"
 #include "IniStorage.h"
 #include "LiveBridge.h"
+#include "Localization.h"
 
 namespace {
 namespace fs=std::filesystem;
 namespace logger=SKSE::log;
 using namespace ACCMenu;
+Localization g_locale;
+bool g_localeLoaded=false, g_comboAvailable=false, g_languageSaveFailed=false;
 Document g_doc;
 Values g_draft{};
 fs::path g_ini;
@@ -145,11 +148,36 @@ void Save() {
         "INI saved. Apply live to activate, or restart Skyrim.";
     logger::info("ACC INI saved in place and verified; file entry preserved; previous file in .accmenu.bak");
 }
-void Text(const std::string& value) { ImGuiMCP::TextUnformatted(value.c_str()); }
+std::string Tr(std::string_view key){return g_locale.Translate(key);}
+std::string Widget(std::string_view key){return Tr(key)+"###"+std::string(key);}
+void Text(const std::string& value) { const auto translated=Tr(value); ImGuiMCP::TextUnformatted(translated.c_str()); }
+void Heading(const char* key){auto title=Tr(key);ImGuiMCP::SeparatorText(title.c_str());}
+bool Button(const char* key){return ImGuiMCP::Button(Widget(key).c_str());}
+bool Checkbox(const char* key,bool* value){return ImGuiMCP::Checkbox(Widget(key).c_str(),value);}
+void LanguageSelection(){
+    const auto& list=g_locale.Languages();
+    const auto selected=g_locale.Selected();
+    if(g_comboAvailable){
+        const auto languageLabel=Tr("Language")+(Tr("Language")=="Language"?"":" / Language")+"###locale_select";
+        const auto preview=list[selected].name+" ("+list[selected].id+")";
+        if(ImGuiMCP::BeginCombo(languageLabel.c_str(),preview.c_str())){
+            for(std::size_t i=0;i<list.size();++i){
+                const auto label=list[i].name+" ("+list[i].id+")###locale_"+list[i].id;
+                if(ImGuiMCP::Selectable(label.c_str(),i==selected))g_languageSaveFailed=!g_locale.Select(i);
+            }
+            ImGuiMCP::EndCombo();
+        }
+    }else{
+        const auto label=Tr("Language")+" / Language: "+list[selected].name+" ("+list[selected].id+")###locale_cycle";
+        if(ImGuiMCP::Button(label.c_str()))g_languageSaveFailed=!g_locale.Select((selected+1)%list.size());
+    }
+    if(g_languageSaveFailed)Text("Language changed for this session; preference could not be saved.");
+}
+
 void RenderField(std::size_t index) {
     const auto& f=Fields[index];
     auto& value=g_draft[index];
-    const auto label=std::string(f.label)+"##"+f.key;
+    const auto label=Tr(f.label)+"###"+f.key;
     if(f.kind==Kind::Toggle){
         bool checked=value!=0;
         if(ImGuiMCP::Checkbox(label.c_str(),&checked)){
@@ -176,26 +204,27 @@ void RenderField(std::size_t index) {
 }
 void RenderPage(Group group) {
     if(!g_attempted)Reload();
-    ImGuiMCP::SeparatorText("Alternate Conversation Camera - Settings");
+    Heading("Alternate Conversation Camera - Settings");
+    LanguageSelection();
     Text("Apply live for this session. Save INI to keep settings after restart.");
     if(!g_loaded){
         Text(g_status);
-        if(ImGuiMCP::Button("Retry loading INI"))Reload();
+        if(Button("Retry loading INI"))Reload();
         return;
     }
     const auto live=LiveSnapshot();
     if(g_pending.load())Text("Live operation queued...");
     else Text(live.message);
-    if(ImGuiMCP::Button("Apply live (no restart)")){g_autoDirty=false;RequestLive();}
+    if(Button("Apply live (no restart)")){g_autoDirty=false;RequestLive();}
     ImGuiMCP::SameLine();
-    if(ImGuiMCP::Button("Check live support"))RequestLive(true);
-    if(ImGuiMCP::Checkbox("Auto apply field changes",&g_autoApply))g_autoDirty=false;
+    if(Button("Check live support"))RequestLive(true);
+    if(Checkbox("Auto apply field changes",&g_autoApply))g_autoDirty=false;
     if(g_autoApply)Text("Close dialogue before editing. Auto apply does not save the INI.");
-    if(ImGuiMCP::Button("Save INI"))Save();
+    if(Button("Save INI"))Save();
     ImGuiMCP::SameLine();
-    if(ImGuiMCP::Button("Reload draft from INI"))Reload();
+    if(Button("Reload draft from INI"))Reload();
     ImGuiMCP::SameLine();
-    if(ImGuiMCP::Button("Load 2.4.9 defaults (draft)")){
+    if(Button("Load 2.4.9 defaults (draft)")){
         g_draft=Defaults();
         g_status="Defaults staged. Apply live or Save INI.";
         g_autoDirty=false;
@@ -209,7 +238,7 @@ void RenderPage(Group group) {
         if(*live.actual!=Live::Canonical(g_doc.values))Text("Live values differ from saved INI.");
     } else if(!live.verified)Text("If live support is unavailable, save INI and restart.");
     if(!g_gameReady.load())Text("Live apply requires a loaded game.");
-    if(live.actual&&!g_pending.load()&&ImGuiMCP::Button("Use last live readback as draft")){
+    if(live.actual&&!g_pending.load()&&Button("Use last live readback as draft")){
         g_draft=*live.actual;g_autoDirty=false;
         g_status="Live values staged. Save INI to keep them.";
     }
@@ -219,15 +248,15 @@ void RenderPage(Group group) {
     else if(!Live::Encode(g_draft))Text("One or more values are outside the live editor range.");
     const auto before=g_draft;
     if(group==Group::Camera){
-        ImGuiMCP::SeparatorText("Camera and dialogue behavior");
+        Heading("Camera and dialogue behavior");
         Text("Lower transition time is faster. Lower zoom = closer view; higher zoom = wider view (1-179).");
         Text("Switch target requires lock-on, with force first person OFF.");
         Text("Do not enable both forced camera modes.");
     }else if(group==Group::Offsets){
-        ImGuiMCP::SeparatorText("Camera offsets");
+        Heading("Camera offsets");
         Text("Third-person X/Y/Z and fake first-person offsets for humans and creatures.");
     }else{
-        ImGuiMCP::SeparatorText("Letterbox and dialogue UI");
+        Heading("Letterbox and dialogue UI");
         Text("For no black bars, disable Letterbox. Notification offsets may be negative.");
     }
     for(std::size_t i=0;i<Fields.size();++i)if(Fields[i].group==group)RenderField(i);
@@ -256,6 +285,18 @@ void RegisterMenu() {
     for(const auto* name:required)if(!::GetProcAddress(module,name)){
         logger::error("SKSE Menu Framework export missing: {}; menu not registered",name);return;
     }
+    if(!g_localeLoaded){
+        g_localeLoaded=true;
+        // Locate this loaded DLL, not the current working directory.
+        HMODULE self=::GetModuleHandleW(L"ACCMenu.dll");
+        std::array<wchar_t,32768> path{};
+        const auto n=self?::GetModuleFileNameW(self,path.data(),static_cast<DWORD>(path.size())):0;
+        if(n&&n<path.size()){
+            try{g_locale.Load(fs::path(std::wstring(path.data(),n)).parent_path());}
+            catch(const std::exception& e){logger::warn("ACC locale load: {}",e.what());}
+        }
+    }
+    g_comboAvailable=::GetProcAddress(module,"igBeginCombo")&&::GetProcAddress(module,"igEndCombo")&&::GetProcAddress(module,"igSelectable_Bool");
     SKSEMenuFramework::SetSection("Alternate Conversation Camera");
     SKSEMenuFramework::AddSectionItem("Camera",CameraPage);
     SKSEMenuFramework::AddSectionItem("Offsets",OffsetsPage);
@@ -290,7 +331,7 @@ void InitializeLogging() {
 }
 }
 SKSEPluginInfo(
-    .Version={2,0,1,0},
+    .Version={2,1,0,0},
     .Name="ACCMenu",
     .Author="ACC Menu Companion",
     .StructCompatibility=SKSE::StructCompatibility::Dependent,
@@ -303,7 +344,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse) {
         SKSE::Init(skse);
         auto* messaging=SKSE::GetMessagingInterface();
         if(!messaging||!messaging->RegisterListener("SKSE",OnMessage))return false;
-        logger::info("ACCMenu 2.0.1 / Skyrim 1.7.104.0 loaded; verified ACC 2.4.9 live companion");
+        logger::info("ACCMenu 2.1.0 / Skyrim 1.7.104.0 loaded; verified ACC 2.4.9 live companion");
         return true;
     } catch(const std::exception& e){logger::error("ACCMenu load failed: {}",e.what());return false;}
 }

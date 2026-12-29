@@ -158,6 +158,9 @@ inline void TextUnformatted(const char*){}
 inline void SeparatorText(const char*){}
 inline bool Button(const char*){return false;}
 inline void SameLine(){}
+inline bool BeginCombo(const char*,const char*){return false;}
+inline void EndCombo(){}
+inline bool Selectable(const char*,bool){return false;}
 inline bool Checkbox(const char*,bool*){return false;}
 inline bool editNextInt=false;
 inline int nextInt=0;
@@ -265,5 +268,5 @@ with tempfile.TemporaryDirectory() as tmp:
     cpp=folder/"test.cpp";cpp.write_text(test)
     ini=folder/"AlternateConversationCamera.ini";shutil.copyfile(sys.argv[1],ini)
     exe=folder/"test"
-    subprocess.run([os.environ.get("CXX","g++"),"-std=c++20","-Wall","-Wextra","-Werror","-I",str(folder),"-I",str(root/"src"),str(cpp),str(root/"src/IniModel.cpp"),str(root/"src/IniStorage.cpp"),"-o",str(exe)],check=True)
+    subprocess.run([os.environ.get("CXX","g++"),"-std=c++20","-Wall","-Wextra","-Werror","-I",str(folder),"-I",str(root/"src"),str(cpp),str(root/"src/IniModel.cpp"),str(root/"src/IniStorage.cpp"),str(root/"src/Localization.cpp"),"-o",str(exe)],check=True)
     subprocess.run([str(exe),str(ini)],check=True)

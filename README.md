@@ -1,6 +1,6 @@
 # Alternate Conversation Camera - Live Settings Menu
 
-**ACC Menu Companion 2.0.1** | Skyrim AE 1.7.104.0 | ACC 2.4.9
+**ACC Menu Companion 2.1.0 (localization test candidate)** | Skyrim AE 1.7.104.0 | ACC 2.4.9
 
 An unofficial, standalone SKSE companion plugin by MrSa. Configure Alternate
 Conversation Camera in-game through SKSE Menu Framework 3 instead of manually
@@ -112,11 +112,9 @@ rollback and conflict refusal. A mock API integration test covers the menu
 and task flow, including in-place hardlink preservation on a real temporary
 filesystem, independent backups, missing-file handling, failure injection and
 rollback. The user confirmed live first/third-person switching, zoom and
-letterbox toggle in 2.0.0. In further author testing, 2.0.1 built successfully on Windows for Skyrim AE
-1.7.104, saved the INI in-game, and retained settings after closing Skyrim,
-Vortex deployment and reopening the game. Tested with the verified ACC 2.4.9
-build. Other runtimes, mod managers and full long-duration testing are not
-claimed.
+letterbox toggle in 2.0.0. These tests do not establish Windows/Vortex behavior
+for the new save path. 2.0.1 still needs a Windows build and in-game
+save/restart/redeploy verification before a stable release.
 
 The companion updates only verified writable settings data in the original
 plugin's loaded image, never its executable code or DLL file. It does not
@@ -138,3 +136,17 @@ This is an unofficial add-on, not an official ACC release.
 ## License
 
 The companion project is GPL-3.0 (see [LICENSE](LICENSE)). The upstream dependencies retain their own license and notice requirements. [Source repository](https://github.com/MrSa006/ACC-Live-Settings-Menu).
+
+## Language support (2.1.0)
+
+Eight UTF-8 JSON catalogs are included. Choose a language at the top of the
+settings page. The selected language is saved to the companion's own
+`SKSE/Plugins/ACCMenu.ini`; it does not change AlternateConversationCamera.ini.
+If the menu framework lacks combo exports, the language button cycles through
+the installed languages. The fixed navigation names remain English to keep
+menu registration paths stable. Technical diagnostic details may also remain
+English so logs and troubleshooting retain their original wording.
+
+See `TRANSLATING.md` for custom languages. Windows compilation, in-game
+behavior, translations and font coverage (especially Cyrillic and CJK)
+still require testing. No new game executable revision is supported.
